@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrbitWatch — Continuous Collision Risk Screening</title>
+    <meta name="description" content="OrbitWatch is an intelligent satellite monitoring system that screens orbital collision risk using SGP4 propagation and provides an interactive Mission Control Dashboard.">
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS (shared stylesheet) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="welcome-page">
+
+<!-- ═══════════════════════════════════════════════════════
+     SPACE CANVAS BACKGROUND
+════════════════════════════════════════════════════════ -->
+<canvas id="welcome-canvas"></canvas>
+
+<!-- ═══════════════════════════════════════════════════════
+     NAVIGATION
+════════════════════════════════════════════════════════ -->
+<nav class="welcome-nav" id="welcome-nav">
+    <a href="/" class="wn-brand">
+        <i class="fa-solid fa-satellite-dish"></i>ORBIT<span>WATCH</span>
+    </a>
+
+    <ul class="wn-links" id="wn-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#tech">Technology</a></li>
+        <li><a href="#about">About</a></li>
+        <li>
+            <a href="/dashboard" class="btn-wn-mc">
+                <i class="fa-solid fa-gauge-high"></i> Enter Mission Control
+            </a>
+        </li>
+    </ul>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════
+     HERO SECTION
+════════════════════════════════════════════════════════ -->
+<section class="welcome-hero welcome-section" id="hero">
+    <div class="hero-card">
+
+        <div class="hero-eyebrow">
+            <i class="fa-solid fa-satellite-dish"></i>
+            Orbital Surveillance System
+        </div>
+
+        <h1 class="hero-title">ORBIT<span>WATCH</span></h1>
+
+        <p class="hero-subtitle">
+            Continuous Collision Risk Screening for Satellites and Orbital Debris
+        </p>
+
+        <p class="hero-desc">
+            OrbitWatch is an intelligent satellite monitoring system that analyzes satellite trajectories
+            using <strong style="color:var(--color-primary)">SGP4 orbit propagation</strong> and Skyfield computations.
+            It estimates collision risk, monitors orbital objects, and provides recommendations through
+            an interactive Mission Control Dashboard.
+        </p>
+
+        <div class="hero-btns">
+            <a href="/dashboard" class="btn-hp" id="btn-enter-mc">
+                <i class="fa-solid fa-gauge-high"></i> Enter Mission Control
+            </a>
+            <a href="#features" class="btn-hs" id="btn-learn-more">
+                <i class="fa-solid fa-chevron-down"></i> Learn More
+            </a>
+        </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="scroll-cue">
+        <i class="fa-solid fa-chevron-down"></i>
+        Scroll
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     FEATURES SECTION
+════════════════════════════════════════════════════════ -->
+<section class="welcome-section ws-features" id="features">
+    <div class="ws-container">
+        <div class="ws-header">
+            <div class="ws-eyebrow">Capabilities</div>
+            <h2 class="ws-title">Key Features</h2>
+            <p class="ws-sub">Everything you need to monitor, analyze, and manage orbital collision risk in one dashboard.</p>
+        </div>
+
+        <div class="feat-grid">
+
+            <div class="feat-card">
+                <div class="feat-icon"><i class="fa-solid fa-satellite"></i></div>
+                <h4>Satellite Monitoring</h4>
+                <p>Monitor active satellites in real time using Two-Line Element (TLE) data loaded directly from local datasets.</p>
+            </div>
+
+            <div class="feat-card">
+                <div class="feat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <h4>Collision Detection</h4>
+                <p>Identify close approaches and potential collisions using a coarse-to-fine SGP4 propagation search algorithm.</p>
+            </div>
+
+            <div class="feat-card">
+                <div class="feat-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                <h4>Risk Analysis</h4>
+                <p>Visualize collision risk with a dynamic 0–100% gauge, color-coded alerts, and AI-driven operational recommendations.</p>
+            </div>
+
+            <div class="feat-card">
+                <div class="feat-icon"><i class="fa-solid fa-display"></i></div>
+                <h4>Mission Control Dashboard</h4>
+                <p>An interactive monitoring dashboard featuring live statistics, analysis results tables, and timeline views.</p>
+            </div>
+
+            <div class="feat-card">
+                <div class="feat-icon"><i class="fa-solid fa-circle-plus"></i></div>
+                <h4>Satellite Registration</h4>
+                <p>Register custom satellites using TLE data with preset loaders for ISS, Hubble, and demo configurations.</p>
+            </div>
+
+            <div class="feat-card">
+                <div class="feat-icon"><i class="fa-solid fa-file-arrow-down"></i></div>
+                <h4>Analysis Reports</h4>
+                <p>Generate and download detailed analysis reports as PDF or CSV, containing all conjunction metrics and recommendations.</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     TECHNOLOGY SECTION
+════════════════════════════════════════════════════════ -->
+<section class="welcome-section ws-tech" id="tech">
+    <div class="ws-container">
+        <div class="ws-header">
+            <div class="ws-eyebrow">Built With</div>
+            <h2 class="ws-title">Technology Stack</h2>
+            <p class="ws-sub">Powered by proven aerospace and web technologies for reliable orbital analysis.</p>
+        </div>
+
+        <div class="tech-flex">
+            <div class="tech-pill">
+                <i class="fa-brands fa-python"></i> Python
+            </div>
+            <div class="tech-pill">
+                <i class="fa-solid fa-flask"></i> Flask
+            </div>
+            <div class="tech-pill">
+                <i class="fa-solid fa-star"></i> Skyfield
+            </div>
+            <div class="tech-pill">
+                <i class="fa-solid fa-circle-dot"></i> SGP4
+            </div>
+            <div class="tech-pill">
+                <i class="fa-brands fa-html5"></i> HTML5
+            </div>
+            <div class="tech-pill">
+                <i class="fa-brands fa-css3-alt"></i> CSS3
+            </div>
+            <div class="tech-pill">
+                <i class="fa-brands fa-js"></i> JavaScript
+            </div>
+            <div class="tech-pill">
+                <i class="fa-solid fa-database"></i> SQLite
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     ABOUT SECTION
+════════════════════════════════════════════════════════ -->
+<section class="welcome-section ws-about" id="about">
+    <div class="ws-container">
+        <div class="ws-header">
+            <div class="ws-eyebrow">About the System</div>
+            <h2 class="ws-title">What is OrbitWatch?</h2>
+        </div>
+
+        <div class="about-wrap">
+            <p>
+                <strong>OrbitWatch</strong> is a continuous orbital surveillance system designed to monitor active satellites
+                and detect potential collision risks with tracked debris objects. With over 27,000 pieces of debris
+                in Earth orbit, automated risk screening is essential for safe satellite operations.
+            </p>
+            <p>
+                The system uses <strong>SGP4 propagation</strong> — the gold standard for near-Earth satellite tracking —
+                to compute high-fidelity position and velocity predictions for every tracked object. A coarse-to-fine
+                search algorithm efficiently identifies close approaches across thousands of object pairs within the
+                configured prediction window.
+            </p>
+            <p>
+                Conjunction events are categorized by risk level, logged to a local SQLite database, and presented
+                through a glassmorphism Mission Control dashboard with animated visualizations, risk gauges,
+                and actionable recommendations for satellite operators.
+            </p>
+
+            <div class="about-hl">
+                <i class="fa-solid fa-shield-halved"></i>
+                <p>
+                    OrbitWatch runs entirely <strong>offline</strong> using local TLE datasets — no internet connection
+                    is required for collision analysis. The system provides scheduled background scans every configurable
+                    interval and supports manual on-demand analysis from the dashboard.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Enter Mission Control CTA strip -->
+<section class="welcome-section" style="padding: 3rem 1.5rem; text-align:center; background: rgba(15,23,42,0.5);">
+    <div style="position:relative;z-index:1;">
+        <p style="color:var(--text-secondary); margin-bottom:1.5rem; font-size:1rem;">
+            Ready to monitor the skies?
+        </p>
+        <a href="/dashboard" class="btn-hp" style="font-size:0.95rem; padding:0.9rem 2.6rem;">
+            <i class="fa-solid fa-gauge-high"></i> Enter Mission Control
+        </a>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCRIPTS
+════════════════════════════════════════════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+<script>
+/* ==========================================================
+   WELCOME PAGE — CANVAS SPACE BACKGROUND
+   Clean, medium-complexity animation: stars, nebula, planets
+   ========================================================== */
+(function() {
+    const canvas = document.getElementById('welcome-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let W, H;
+
+    // ── Stars ──
+    const STAR_COUNT = 160;
+    const stars = [];
+
+    // ── Planets ──
+    const PLANETS = [
+        {
+            name: 'Earth', xr: 0.83, yr: 0.38, r: 36,
+            colors: ['#1a6b8a','#0d4f73','#1e90c0','#0d4f73'],
+            glow: 'rgba(56,189,248,0.25)', rings: false,
+            orbit: true, orbitR: 55, orbitColor: 'rgba(56,189,248,0.15)'
+        },
+        {
+            name: 'Moon', xr: 0.90, yr: 0.23, r: 11,
+            colors: ['#b8b8b8','#888','#d0d0d0','#999'],
+            glow: 'rgba(180,180,180,0.2)', rings: false, orbit: false
+        },
+        {
+            name: 'Mars', xr: 0.06, yr: 0.22, r: 17,
+            colors: ['#c1440e','#9a3208','#e05a25','#9a3208'],
+            glow: 'rgba(248,113,113,0.2)', rings: false, orbit: false
+        },
+        {
+            name: 'Saturn', xr: 0.11, yr: 0.72, r: 28,
+            colors: ['#d9c96a','#b8a840','#efe09f','#b8a840'],
+            glow: 'rgba(251,191,36,0.2)', rings: true, orbit: false
+        }
+    ];
+
+    function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+        createStars();
+    }
+
+    function createStars() {
+        stars.length = 0;
+        for (let i = 0; i < STAR_COUNT; i++) {
+            stars.push({
+                x: Math.random() * W,
+                y: Math.random() * H,
+                r: Math.random() * 1.3 + 0.2,
+                phase: Math.random() * Math.PI * 2,
+                speed: Math.random() * 0.006 + 0.002
+            });
+        }
+    }
+
+    function drawBackground() {
+        // Base dark
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(0, 0, W, H);
+
+        // Nebula 1 — purple left-center
+        let g = ctx.createRadialGradient(W*0.22, H*0.45, 0, W*0.22, H*0.45, W*0.38);
+        g.addColorStop(0,   'rgba(88,28,135,0.15)');
+        g.addColorStop(0.6, 'rgba(59,7,100,0.06)');
+        g.addColorStop(1,   'transparent');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+        // Nebula 2 — blue right
+        g = ctx.createRadialGradient(W*0.75, H*0.55, 0, W*0.75, H*0.55, W*0.3);
+        g.addColorStop(0,   'rgba(14,116,144,0.12)');
+        g.addColorStop(1,   'transparent');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+
+    function drawStars(t) {
+        stars.forEach(s => {
+            const a = 0.35 + 0.65 * Math.abs(Math.sin(t * s.speed + s.phase));
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+            ctx.shadowBlur = s.r > 1 ? 3 : 0;
+            ctx.shadowColor = 'white';
+            ctx.fill();
+        });
+        ctx.shadowBlur = 0;
+    }
+
+    function drawPlanet(p) {
+        ctx.save();
+        const px = p.xr * W, py = p.yr * H;
+
+        // Glow
+        let glow = ctx.createRadialGradient(px, py, p.r * 0.5, px, py, p.r * 2.4);
+        glow.addColorStop(0, p.glow);
+        glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(px, py, p.r * 2.4, 0, Math.PI * 2); ctx.fill();
+
+        // Saturn rings (behind)
+        if (p.rings) {
+            ctx.save();
+            ctx.translate(px, py); ctx.scale(1, 0.28);
+            ctx.beginPath(); ctx.arc(0, 0, p.r * 2.1, 0, Math.PI * 2);
+            let rg = ctx.createRadialGradient(0, 0, p.r * 1.1, 0, 0, p.r * 2.1);
+            rg.addColorStop(0,   'rgba(253,230,138,0.45)');
+            rg.addColorStop(0.6, 'rgba(253,230,138,0.2)');
+            rg.addColorStop(1,   'transparent');
+            ctx.fillStyle = rg; ctx.fill();
+            ctx.restore();
+        }
+
+        // Body
+        let bg = ctx.createRadialGradient(px - p.r*0.3, py - p.r*0.3, p.r*0.05, px, py, p.r);
+        p.colors.forEach((c, i) => bg.addColorStop(i / (p.colors.length-1), c));
+        ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = bg; ctx.fill();
+
+        // Orbit ring
+        if (p.orbit) {
+            ctx.beginPath();
+            ctx.arc(px, py, p.r + 18, 0, Math.PI * 2);
+            ctx.strokeStyle = p.orbitColor;
+            ctx.lineWidth = 1; ctx.setLineDash([4, 6]);
+            ctx.stroke(); ctx.setLineDash([]);
+
+            // Satellite dot
+            const angle = (Date.now() / 4200) % (Math.PI * 2);
+            const sx = px + (p.r + 18) * Math.cos(angle);
+            const sy = py + (p.r + 18) * Math.sin(angle);
+            ctx.beginPath(); ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#38bdf8';
+            ctx.shadowBlur = 8; ctx.shadowColor = '#38bdf8';
+            ctx.fill(); ctx.shadowBlur = 0;
+        }
+
+        // Shine
+        let sh = ctx.createRadialGradient(px - p.r*0.38, py - p.r*0.38, 0, px - p.r*0.38, py - p.r*0.38, p.r*0.55);
+        sh.addColorStop(0, 'rgba(255,255,255,0.2)'); sh.addColorStop(1, 'transparent');
+        ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = sh; ctx.fill();
+
+        ctx.restore();
+    }
+
+    let frame = 0;
+    function loop() {
+        frame++;
+        drawBackground();
+        drawStars(frame);
+        PLANETS.forEach(drawPlanet);
+        requestAnimationFrame(loop);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    loop();
+})();
+
+/* ── Smooth scroll for anchor links ── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+});
+
+/* ── Stagger feature cards on scroll ── */
+(function() {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, i) => {
+            if (entry.isIntersecting) {
+                entry.target.style.animationDelay = (i * 0.08) + 's';
+                entry.target.style.animationName = 'wHeroUp';
+                entry.target.style.animationDuration = '0.6s';
+                entry.target.style.animationFillMode = 'both';
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.feat-card, .about-wrap, .tech-pill').forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(20px)';
+        observer.observe(el);
+    });
+})();
+</script>
+</body>
+</html>

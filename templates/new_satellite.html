@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+        <div class="glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="header-font text-uppercase mb-0">
+                    <i class="fa-solid fa-circle-plus me-2 color-primary"></i>Register New Satellite
+                </h3>
+                <a href="/dashboard" class="btn btn-outline-secondary btn-sm">
+                    <i class="fa-solid fa-arrow-left me-1"></i>Back to Mission Control
+                </a>
+            </div>
+            <div class="mb-4 d-flex align-items-center">
+                <span class="text-muted me-3">Load Presets:</span>
+                <button type="button" class="btn btn-sm btn-outline-info me-2" id="load-demosat-btn">Load DemoSat</button>
+                <button type="button" class="btn btn-sm btn-outline-info me-2" id="load-iss-btn">Load ISS</button>
+                <button type="button" class="btn btn-sm btn-outline-info" id="load-hubble-btn">Load Hubble</button>
+            </div>
+            
+            <form id="new-satellite-form">
+                <div class="row g-3">
+                    <!-- Basic Info -->
+                    <div class="col-md-6">
+                        <label for="name" class="form-label text-muted">Satellite Name *</label>
+                        <input type="text" class="form-control custom-input" id="name" name="name" required placeholder="e.g. STARLINK-3012">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="country" class="form-label text-muted">Country of Origin</label>
+                        <input type="text" class="form-control custom-input" id="country" name="country" placeholder="e.g. USA">
+                    </div>
+
+                    <!-- Orbit & Mission Info -->
+                    <div class="col-md-6">
+                        <label for="launch_date" class="form-label text-muted">Launch Date</label>
+                        <input type="date" class="form-control custom-input" id="launch_date" name="launch_date">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="orbit_type" class="form-label text-muted">Orbit Type</label>
+                        <select class="form-select custom-input" id="orbit_type" name="orbit_type">
+                            <option value="LEO">Low Earth Orbit (LEO)</option>
+                            <option value="MEO">Medium Earth Orbit (MEO)</option>
+                            <option value="GEO">Geostationary Orbit (GEO)</option>
+                            <option value="HEO">Highly Elliptical Orbit (HEO)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="mission" class="form-label text-muted">Mission / Purpose</label>
+                        <input type="text" class="form-control custom-input" id="mission" name="mission" placeholder="e.g. Communications, Earth Observation">
+                    </div>
+
+                    <!-- TLE Data -->
+                    <div class="col-12">
+                        <label for="tle_line1" class="form-label text-muted">TLE Line 1 *</label>
+                        <input type="text" class="form-control custom-input code-font" id="tle_line1" name="tle_line1" required 
+                               placeholder="1 25544U 98067A   23281.51268519  .00014790  00000-0  26477-3 0  9995">
+                        <div class="form-text text-info"><i class="fa-solid fa-circle-info me-1"></i> Valid Line 1 of Two-Line Element data is required for accurate orbital propagation.</div>
+                    </div>
+                    <div class="col-12">
+                        <label for="tle_line2" class="form-label text-muted">TLE Line 2 *</label>
+                        <input type="text" class="form-control custom-input code-font" id="tle_line2" name="tle_line2" required 
+                               placeholder="2 25544  51.6417 298.6083 0005215 112.1158 335.7951 15.50091398420310">
+                        <div class="form-text text-info"><i class="fa-solid fa-circle-info me-1"></i> Valid Line 2 of Two-Line Element data is required for accurate orbital propagation.</div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="col-12">
+                        <label for="description" class="form-label text-muted">Additional Description</label>
+                        <textarea class="form-control custom-input" id="description" name="description" rows="3" placeholder="Enter notes or operational metadata..."></textarea>
+                    </div>
+                </div>
+
+                <div id="error-alert" class="alert alert-danger mt-4 d-none" role="alert"></div>
+                <div id="success-alert" class="alert alert-success mt-4 d-none" role="alert">
+                    Satellite successfully registered! Redirecting to Mission Control...
+                </div>
+
+                <div class="mt-4 d-flex justify-content-between">
+                    <div>
+                        <button type="button" class="btn btn-outline-danger px-4 py-2" id="clear-btn">
+                            <i class="fa-solid fa-trash me-2"></i>Clear Form
+                        </button>
+                    </div>
+                    <div>
+                        <button type="reset" class="btn btn-outline-secondary me-2 px-4 py-2">Reset</button>
+                        <button type="submit" class="btn btn-primary btn-glow px-4 py-2">
+                            <i class="fa-solid fa-save me-2"></i>Save & Register
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

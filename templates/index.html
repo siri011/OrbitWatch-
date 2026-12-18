@@ -1,0 +1,369 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- ===================== SPACE CANVAS BACKGROUND ===================== -->
+<canvas id="space-canvas"></canvas>
+
+<!-- ===================== MISSION SUMMARY CARDS (Feature 5) ===================== -->
+<div class="row g-3 mb-4" id="summary-cards-row">
+    <div class="col-6 col-md-3">
+        <div class="glass-card summary-card p-3 text-center">
+            <div class="summary-icon"><i class="fa-solid fa-satellite text-info"></i></div>
+            <div class="summary-value" id="sum-sats">--</div>
+            <div class="summary-label">Active Satellites</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="glass-card summary-card p-3 text-center">
+            <div class="summary-icon"><i class="fa-solid fa-recycle text-warning"></i></div>
+            <div class="summary-value" id="sum-debris">--</div>
+            <div class="summary-label">Debris Objects</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="glass-card summary-card p-3 text-center">
+            <div class="summary-icon"><i class="fa-solid fa-arrows-cross text-primary"></i></div>
+            <div class="summary-value" id="sum-comparisons">--</div>
+            <div class="summary-label">Total Comparisons</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="glass-card summary-card p-3 text-center">
+            <div class="summary-icon"><i class="fa-solid fa-triangle-exclamation text-danger"></i></div>
+            <div class="summary-value" id="sum-collisions">--</div>
+            <div class="summary-label">Potential Collisions</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="glass-card summary-card p-3 text-center">
+            <div class="summary-icon"><i class="fa-solid fa-stopwatch text-success"></i></div>
+            <div class="summary-value" id="sum-duration">--</div>
+            <div class="summary-label">Analysis Duration</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="glass-card summary-card p-3 text-center">
+            <div class="summary-icon"><i class="fa-solid fa-expand text-info"></i></div>
+            <div class="summary-value" id="sum-window">{{ config.prediction_window }}h</div>
+            <div class="summary-label">Prediction Window</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="glass-card summary-card p-3 text-center">
+            <div class="summary-icon"><i class="fa-solid fa-clock text-warning"></i></div>
+            <div class="summary-value summary-value-sm" id="sum-last-update">{{ status.last_tle_update }}</div>
+            <div class="summary-label">Last Update</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="glass-card summary-card p-3 text-center">
+            <div class="summary-icon"><i class="fa-solid fa-calendar-check text-success"></i></div>
+            <div class="summary-value summary-value-sm" id="sum-next-update">Loading...</div>
+            <div class="summary-label">Next Scheduled Update</div>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== MAIN ROW ===================== -->
+<div class="row">
+    <!-- Left Column -->
+    <div class="col-lg-8 col-md-12">
+
+        <!-- Control Panel -->
+        <div class="glass-card p-4 mb-4">
+            <h3 class="header-font text-uppercase mb-3"><i class="fa-solid fa-sliders me-2 color-primary"></i>Conjunction Analysis Controls</h3>
+            <form id="analysis-form">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="satellite-select" class="form-label text-muted">Select Target Satellite</label>
+                        <div class="mb-2 position-relative">
+                            <input type="text" class="form-control custom-input" id="satellite-search-input" placeholder="🔍 Search satellites..." autocomplete="off">
+                        </div>
+                        <select class="form-select custom-input" id="satellite-select" name="satellite_name">
+                            <option value="all">ALL ACTIVE SATELLITES</option>
+                            {% for sat in satellites %}
+                            <option value="{{ sat.name }}">{{ sat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="prediction-window" class="form-label text-muted">Prediction Window</label>
+                        <select class="form-select custom-input" id="prediction-window" name="prediction_window">
+                            <option value="1" {% if config.prediction_window == 1 %}selected{% endif %}>1 Hour</option>
+                            <option value="6" {% if config.prediction_window == 6 %}selected{% endif %}>6 Hours</option>
+                            <option value="12" {% if config.prediction_window == 12 %}selected{% endif %}>12 Hours</option>
+                            <option value="24" {% if config.prediction_window == 24 %}selected{% endif %}>24 Hours</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="update-interval" class="form-label text-muted">Update Interval</label>
+                        <select class="form-select custom-input" id="update-interval" name="update_interval" onchange="updateSchedulerInterval(this.value)">
+                            <option value="1" {% if config.update_interval == 1 %}selected{% endif %}>1 Hour</option>
+                            <option value="2" {% if config.update_interval == 2 %}selected{% endif %}>2 Hours</option>
+                            <option value="4" {% if config.update_interval == 4 %}selected{% endif %}>4 Hours</option>
+                            <option value="6" {% if config.update_interval == 6 %}selected{% endif %}>6 Hours</option>
+                            <option value="12" {% if config.update_interval == 12 %}selected{% endif %}>12 Hours</option>
+                            <option value="24" {% if config.update_interval == 24 %}selected{% endif %}>24 Hours</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="alert-distance" class="form-label text-muted">Alert Threshold (km)</label>
+                        <input type="number" class="form-control custom-input" id="alert-distance" name="alert_distance" value="{{ config.alert_distance }}" min="1" max="1000" step="0.5">
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between mt-4 flex-wrap gap-2">
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary btn-glow px-4 py-2" id="run-btn">
+                            <i class="fa-solid fa-play me-2"></i>Run Analysis
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary px-4 py-2" id="refresh-dataset-btn">
+                            <i class="fa-solid fa-rotate me-2"></i>Refresh Dataset
+                        </button>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="button" class="btn btn-export px-3 py-2" id="export-csv-btn" style="display:none;">
+                            <i class="fa-solid fa-file-csv me-1"></i>Export CSV
+                        </button>
+                        <button type="button" class="btn btn-export px-3 py-2" id="download-pdf-btn" style="display:none;">
+                            <i class="fa-solid fa-file-pdf me-1"></i>Download PDF
+                        </button>
+                        <a href="/new_satellite" class="btn btn-success btn-glow-green px-4 py-2">
+                            <i class="fa-solid fa-plus me-2"></i>New Satellite
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- TLE Data Display Panel -->
+        <div class="glass-card p-4 mb-4" id="tle-display-panel" style="display:none;">
+            <h4 class="header-font text-uppercase text-muted mb-2"><i class="fa-solid fa-code me-2"></i>TLE Information</h4>
+            <pre class="code-font p-3 bg-dark-semi rounded text-light" id="tle-content"></pre>
+        </div>
+
+        <!-- Enhanced Collision Animation (Feature 8) -->
+        <div class="glass-card p-4 mb-4 d-none" id="animation-container">
+            <h4 class="header-font text-uppercase text-danger mb-3"><i class="fa-solid fa-triangle-exclamation me-2 animate-pulse"></i>Conjunction Warning</h4>
+            <div id="animation-viewport" class="position-relative overflow-hidden rounded" style="height:350px;background:#000510;border:1px solid rgba(248,113,113,0.4);">
+                <canvas id="animation-canvas" class="w-100 h-100"></canvas>
+                <div id="collision-alert-banner" class="position-absolute top-50 start-50 translate-middle text-center d-none">
+                    <div class="alert alert-danger shadow border border-danger p-4" role="alert">
+                        <h4 class="alert-heading text-uppercase font-weight-bold"><i class="fa-solid fa-radiation animate-spin me-2"></i>CRITICAL COLLISION RISK</h4>
+                        <p class="mb-0" id="collision-banner-text">High-risk conjunction detected within the prediction window!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Score Meter (Feature 2) -->
+        <div class="glass-card p-4 mb-4 d-none" id="risk-meter-container">
+            <h4 class="header-font text-uppercase mb-3"><i class="fa-solid fa-gauge-high me-2 color-primary"></i>Collision Risk Score</h4>
+            <div class="d-flex align-items-center justify-content-around flex-wrap gap-4">
+                <div class="risk-meter-wrap">
+                    <svg class="risk-meter-svg" viewBox="0 0 200 130" width="220" height="130">
+                        <!-- Background arc -->
+                        <path d="M 20 110 A 80 80 0 0 1 180 110" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="16" stroke-linecap="round"/>
+                        <!-- Colored arc -->
+                        <path id="risk-arc" d="M 20 110 A 80 80 0 0 1 180 110" fill="none" stroke="#34d399" stroke-width="16" stroke-linecap="round"
+                              stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+                        <!-- Score text -->
+                        <text x="100" y="90" text-anchor="middle" class="risk-score-text" id="risk-score-text">0%</text>
+                        <text x="100" y="112" text-anchor="middle" class="risk-label-text" id="risk-label-text">SAFE</text>
+                        <!-- Tick marks -->
+                        <text x="14" y="125" text-anchor="middle" fill="rgba(255,255,255,0.4)" font-size="9">0</text>
+                        <text x="100" y="22" text-anchor="middle" fill="rgba(255,255,255,0.4)" font-size="9">50</text>
+                        <text x="186" y="125" text-anchor="middle" fill="rgba(255,255,255,0.4)" font-size="9">100</text>
+                    </svg>
+                </div>
+                <div id="ai-recommendation-panel" class="flex-grow-1">
+                    <!-- Feature 3: AI Recommendation populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Search & Filter Bar (Feature 7) -->
+        <div class="glass-card p-3 mb-3 d-none" id="search-filter-bar">
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+                <div class="flex-grow-1">
+                    <input type="text" class="form-control custom-input" id="result-search" placeholder="🔍  Search satellite or debris...">
+                </div>
+                <div class="d-flex gap-1 flex-wrap" id="filter-btns">
+                    <button class="btn filter-btn active" data-filter="all">All</button>
+                    <button class="btn filter-btn" data-filter="safe">Safe</button>
+                    <button class="btn filter-btn" data-filter="low">Low</button>
+                    <button class="btn filter-btn" data-filter="medium">Warning</button>
+                    <button class="btn filter-btn" data-filter="high">High Risk</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Table -->
+        <div class="glass-card p-4 mb-4">
+            <h3 class="header-font text-uppercase mb-3"><i class="fa-solid fa-list me-2 color-primary"></i>Conjunction Analysis Results</h3>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle custom-table" id="results-table">
+                    <thead>
+                        <tr>
+                            <th>Target Satellite</th>
+                            <th>Debris Object</th>
+                            <th>Miss Distance</th>
+                            <th>Time of Closest Approach</th>
+                            <th>Risk Score</th>
+                            <th>Risk Level</th>
+                            <th>Recommendation</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-tbody">
+                        {% if alerts %}
+                            {% for alert in alerts %}
+                            <tr class="risk-row-{{ alert.risk_level | lower }}" data-risk="{{ alert.risk_level | lower }}" data-satellite="{{ alert.satellite_name }}" data-debris="{{ alert.debris_name }}">
+                                <td class="fw-bold">{{ alert.satellite_name }}</td>
+                                <td>{{ alert.debris_name }}</td>
+                                <td><span class="mono-font">{{ alert.min_distance }} km</span></td>
+                                <td><span class="mono-font small">{{ alert.tca }}</span></td>
+                                <td>
+                                    <div class="mini-risk-bar">
+                                        <div class="mini-risk-fill bg-{{ 'danger' if alert.risk_level == 'HIGH' else 'warning' if alert.risk_level == 'MEDIUM' else 'info' if alert.risk_level == 'LOW' else 'success' }}"
+                                             style="width:{{ '90' if alert.risk_level == 'HIGH' else '60' if alert.risk_level == 'MEDIUM' else '30' if alert.risk_level == 'LOW' else '10' }}%"></div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'danger' if alert.risk_level == 'HIGH' else 'warning' if alert.risk_level == 'MEDIUM' else 'info' if alert.risk_level == 'LOW' else 'success' }}">
+                                        {{ alert.risk_level }}
+                                    </span>
+                                </td>
+                                <td><small>{{ alert.recommendation }}</small></td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr id="no-data-row">
+                                <td colspan="7" class="text-center text-muted py-4">No active alerts recorded. Run analysis to scan for risks.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Alerts Timeline (Feature 6) -->
+        <div class="glass-card p-4 mb-4">
+            <h3 class="header-font text-uppercase mb-3"><i class="fa-solid fa-timeline me-2 color-primary"></i>Recent Alerts Timeline</h3>
+            <div id="timeline-container">
+                <div class="text-muted text-center py-3">Run analysis to populate the timeline.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="col-lg-4 col-md-12">
+
+        <!-- Satellite Details Side Panel (Feature 9) -->
+        <div class="glass-card p-4 mb-4 d-none" id="sat-details-panel">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="header-font text-uppercase mb-0 color-primary"><i class="fa-solid fa-satellite me-2"></i>Satellite Details</h4>
+                <button class="btn btn-sm btn-outline-secondary" id="sat-details-close-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <ul class="list-group list-group-flush bg-transparent" id="sat-details-list"></ul>
+        </div>
+
+        <!-- Dataset Update Status -->
+        <div class="glass-card p-4 mb-4">
+            <h4 class="header-font text-uppercase mb-3"><i class="fa-solid fa-database me-2 color-primary"></i>Dataset Status</h4>
+            <div class="mb-3">
+                <span class="text-muted d-block small">Last TLE Update:</span>
+                <span class="fs-5 fw-bold text-light" id="dataset-last-update">{{ status.last_tle_update }}</span>
+            </div>
+            <div class="mb-3">
+                <span class="text-muted d-block small">Next Scheduled Scan:</span>
+                <span class="fs-5 fw-bold text-light" id="dataset-next-update">Loading...</span>
+            </div>
+            <div>
+                <span class="text-muted d-block small">Database Sync Status:</span>
+                <span class="badge {% if status.status == 'Updated' %}bg-success{% else %}bg-warning{% endif %}" id="dataset-status-badge">{{ status.status }}</span>
+            </div>
+        </div>
+
+        <!-- Mission Control Panel -->
+        <div class="glass-card p-4">
+            <h4 class="header-font text-uppercase mb-3"><i class="fa-solid fa-headset me-2 color-primary"></i>Mission Control Panel</h4>
+            <ul class="list-group list-group-flush bg-transparent text-light">
+                <li class="list-group-item bg-transparent text-light px-0 d-flex justify-content-between align-items-center border-bottom border-secondary">
+                    <span><i class="fa-solid fa-tower-broadcast me-2 text-info"></i>Monitoring Status</span>
+                    <span class="badge bg-success" id="mc-monitoring-status">ACTIVE</span>
+                </li>
+                <li class="list-group-item bg-transparent text-light px-0 d-flex justify-content-between align-items-center border-bottom border-secondary">
+                    <span><i class="fa-solid fa-cube me-2 text-info"></i>Total Satellites</span>
+                    <span class="badge bg-primary" id="mc-total-sats">Loading...</span>
+                </li>
+                <li class="list-group-item bg-transparent text-light px-0 d-flex justify-content-between align-items-center border-bottom border-secondary">
+                    <span><i class="fa-solid fa-recycle me-2 text-warning"></i>Total Debris Objects</span>
+                    <span class="badge bg-warning text-dark" id="mc-total-debris">Loading...</span>
+                </li>
+                <li class="list-group-item bg-transparent text-light px-0 d-flex justify-content-between align-items-center border-bottom border-secondary">
+                    <span><i class="fa-solid fa-database me-2 text-success"></i>Database Connected</span>
+                    <span class="text-success"><i class="fa-solid fa-check-circle"></i></span>
+                </li>
+                <li class="list-group-item bg-transparent text-light px-0 d-flex justify-content-between align-items-center border-bottom border-secondary">
+                    <span><i class="fa-solid fa-clock-rotate-left me-2 text-info"></i>Scheduler Status</span>
+                    <span class="badge bg-success" id="mc-scheduler-status">RUNNING</span>
+                </li>
+                <li class="list-group-item bg-transparent text-light px-0 d-flex justify-content-between align-items-center border-bottom border-secondary">
+                    <span><i class="fa-solid fa-wifi me-2 text-success"></i>Network Link</span>
+                    <span class="text-success" id="mc-network-status">ONLINE</span>
+                </li>
+                <li class="list-group-item bg-transparent text-light px-0 d-flex justify-content-between align-items-center border-bottom border-secondary">
+                    <span><i class="fa-solid fa-heartpulse me-2 text-danger"></i>System Health</span>
+                    <span class="text-success" id="mc-system-health">NOMINAL</span>
+                </li>
+                <li class="list-group-item bg-transparent text-light px-0 d-flex justify-content-between align-items-center border-bottom border-secondary">
+                    <span><i class="fa-solid fa-expand me-2 text-info"></i>Current Window</span>
+                    <span class="badge bg-secondary" id="mc-current-window">{{ config.prediction_window }}h</span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Analysis History (Feature 7) -->
+        <div class="glass-card p-4 mt-4">
+            <h4 class="header-font text-uppercase mb-3"><i class="fa-solid fa-clock-rotate-left me-2 color-primary"></i>Analysis History</h4>
+            <div id="history-container">
+                <div class="text-muted text-center py-3 small">Loading history...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loading-overlay" class="d-none justify-content-center align-items-center flex-column text-center">
+    <div class="spinner-box">
+        <i class="fa-solid fa-satellite fa-spin fa-3x text-info"></i>
+    </div>
+    <div class="mt-4 text-light">
+        <h4 id="loading-step-text" class="header-font">Initializing Conjunction Analysis...</h4>
+        <div class="progress mt-3 mx-auto" style="width:300px;height:10px;background-color:rgba(255,255,255,0.1);">
+            <div id="loading-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated bg-info" role="progressbar" style="width:0%"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.nextRunTimestamp = "{{ next_run }}";
+    window.satelliteTles = {
+        {% for sat in satellites %}
+        "{{ sat.name }}": "TLE Line 1: {{ sat.line1 }}\nTLE Line 2: {{ sat.line2 }}",
+        {% endfor %}
+    };
+    // Satellite metadata for details panel
+    window.satelliteData = {
+        {% for sat in satellites %}
+        "{{ sat.name }}": {
+            name: "{{ sat.name }}",
+            line1: "{{ sat.line1 }}",
+            line2: "{{ sat.line2 }}"
+        },
+        {% endfor %}
+    };
+</script>
+<!-- jsPDF for PDF export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+{% endblock %}
